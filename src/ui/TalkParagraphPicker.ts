@@ -1,4 +1,4 @@
-import { App, Modal, Notice } from "obsidian";
+import { App, Modal, Notice, sanitizeHTMLToDom } from "obsidian";
 import { AvailableLanguage } from "@/lang";
 import { expandResourceUrl, fetchContent } from "@/utils/api";
 import { findAuthor } from "@/utils/dom";
@@ -46,17 +46,16 @@ export class TalkParagraphPicker extends Modal {
     async populateParagraphElements() {
         const body = await this.fetchTalkBody();
 
-        // create template, manipulate dom and insert in the end
-        const tpl = document.createElement("template");
-        tpl.innerHTML = body;
+        // parse into a sanitized fragment, manipulate dom and insert in the end
+        const fragment = sanitizeHTMLToDom(body);
 
         // remove footer
-        tpl.content.querySelector("footer")?.remove();
+        fragment.querySelector("footer")?.remove();
 
         const div = this.makeButtonContainerDiv();
 
         // paragraphs (actually contains other elements like h1, etc)
-        const ps = tpl.content.querySelectorAll("[data-aid]");
+        const ps = fragment.querySelectorAll("[data-aid]");
         this.ids = Array.from(ps).flatMap((e) => {
             // verbose function body due to type checking limitations if written otherwise
             const id = e.getAttribute("id");
@@ -64,7 +63,7 @@ export class TalkParagraphPicker extends Modal {
             else return [];
         });
         const setSelected = (id: string, on: boolean) => {
-            const target = tpl.content.getElementById(id) ?? this.contentEl.querySelector(`#${CSS.escape(id)}`);
+            const target = fragment.getElementById(id) ?? this.contentEl.querySelector(`#${CSS.escape(id)}`);
             if (on) this.selected.add(id);
             else this.selected.delete(id);
             if (target instanceof HTMLElement) target.toggleClass("selected", on);
@@ -113,7 +112,7 @@ export class TalkParagraphPicker extends Modal {
             });
         });
 
-        this.contentEl.append(tpl.content);
+        this.contentEl.append(fragment);
         this.modalEl.appendChild(div);
     }
 
