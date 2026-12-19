@@ -1,7 +1,7 @@
 {
     "name": "lds-scriptures-reference",
     "version": "2.1.0",
-    "description": "Easily insert references to scripture and conference talks from the Church of Jesus Christ of Latter-day Saints",
+    "description": "Easily insert references to scripture and conference talks from the Church of Jesus Christ of Latter-day Saints.",
     "main": "main.js",
     "scripts": {
         "dev": "node esbuild.config.mjs",
