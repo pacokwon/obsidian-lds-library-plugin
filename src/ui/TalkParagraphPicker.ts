@@ -1,6 +1,6 @@
-import { App, Modal, Notice, requestUrl } from "obsidian";
+import { App, Modal, Notice } from "obsidian";
 import { AvailableLanguage } from "@/lang";
-import { expandResourceUrl } from "@/utils/api";
+import { expandResourceUrl, fetchContent } from "@/utils/api";
 import { findAuthor } from "@/utils/dom";
 import { withSpinner } from "./spinner";
 
@@ -37,10 +37,10 @@ export class TalkParagraphPicker extends Modal {
 
     async fetchTalkBody(): Promise<string> {
         const url = expandResourceUrl(this.resourcePath, this.language);
-        const response = await withSpinner(this.contentEl, () =>
-            requestUrl({ url, method: "GET" }),
+        const { body } = await withSpinner(this.contentEl, () =>
+            fetchContent(url),
         );
-        return response.json.content.body;
+        return body;
     }
 
     async populateParagraphElements() {

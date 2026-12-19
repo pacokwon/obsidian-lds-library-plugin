@@ -1,7 +1,6 @@
 import * as cheerio from "cheerio";
-import { requestUrl } from "obsidian";
 import { AvailableLanguage } from "@/lang";
-import { getHymnIndexUrl } from "./api";
+import { fetchContent, getHymnIndexUrl } from "./api";
 
 export type HymnEntry = {
     /** Position in the hymnbook index, which is the hymn number. */
@@ -23,10 +22,9 @@ export interface HymnCalloutData {
 const indexCache = new Map<AvailableLanguage, HymnEntry[]>();
 
 /**
- * The hymnbook index, numbered by position. The Church's index lists hymns in
- * hymnbook order without printing numbers, so position is the number; this
- * holds for the English 1985 hymnal (341 hymns) and is the best available
- * guess for other languages.
+ * The hymnbook index. Each entry's number is the one the index prints
+ * (p.song-number); if an entry has none, its position in hymnbook order is
+ * used instead, which matches for the English 1985 hymnal (341 hymns).
  */
 export async function fetchHymnIndex(
     language: AvailableLanguage,
@@ -34,11 +32,8 @@ export async function fetchHymnIndex(
     const cached = indexCache.get(language);
     if (cached) return cached;
 
-    const response = await requestUrl({
-        url: getHymnIndexUrl(language),
-        method: "GET",
-    });
-    const $ = cheerio.load(response.json.content.body);
+    const { body } = await fetchContent(getHymnIndexUrl(language));
+    const $ = cheerio.load(body);
 
     let anchors = $("nav > ul > li > ul > li > a");
     if (anchors.length === 0) anchors = $("nav a");
@@ -46,11 +41,15 @@ export async function fetchHymnIndex(
     const entries: HymnEntry[] = anchors
         .map((i, el) => {
             const title = $(el).find("p.title").text().trim() || $(el).text().trim();
+            // The index prints each hymn's number; fall back to position.
+            const printed = Number.parseInt($(el).find("p.song-number").text(), 10);
+            const number = Number.isNaN(printed) ? i + 1 : printed;
             const _href = $(el).attr("href") ?? "";
-            const match = _href.match(/\/study([^?]*)/);
+            // hrefs used to be /study/manual/hymns/...; now they are /manual/hymns/...
+            const match = _href.match(/^(?:\/study)?(\/[^?#]*)/);
             if (match === null)
                 throw new Error(`${_href} is not a valid resource path`);
-            return { number: i + 1, title, href: match[1] };
+            return { number, title, href: match[1] };
         })
         .get();
 

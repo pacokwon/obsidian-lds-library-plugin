@@ -6,7 +6,6 @@ import {
     EditorSuggest,
     EditorSuggestContext,
     EditorSuggestTriggerInfo,
-    requestUrl,
     TFile,
 } from "obsidian";
 import LdsLibraryPlugin from "@/LdsLibraryPlugin";
@@ -14,7 +13,7 @@ import { AvailableLanguage, isAvailableLanguage } from "@/lang";
 import { SpinnerModal } from "@/ui/SpinnerModal";
 import { TalkParagraphPicker } from "@/ui/TalkParagraphPicker";
 import { TalkSuggestion, TalkSuggestModal } from "@/ui/TalkSuggestModal";
-import { BASE_URL, getConferenceTalkListUrl } from "@/utils/api";
+import { BASE_URL, fetchContent, getConferenceTalkListUrl } from "@/utils/api";
 import { toCalloutString } from "@/utils/general-conference";
 import { SingleSuggestion } from "./SingleSuggestion";
 
@@ -105,8 +104,8 @@ export class ConferenceSuggester extends EditorSuggest<ConferencePromptSuggestio
 
         let talks: TalkSuggestion[];
         try {
-            const response = await requestUrl({ url, method: "GET" });
-            const $ = cheerio.load(response.json.content.body);
+            const { body } = await fetchContent(url);
+            const $ = cheerio.load(body);
 
             let talkListElements = $(
                 "nav > ul > li > ul > li[data-content-type='general-conference-talk'] > a",
@@ -122,7 +121,8 @@ export class ConferenceSuggester extends EditorSuggest<ConferencePromptSuggestio
                     const title = $(el).find("p.title").text();
                     const author = $(el).find("p.primaryMeta").text();
                     const _href = $(el).attr("href") ?? "";
-                    const match = _href.match(/\/study(.*)\?.*/);
+                    // NOTE: hrefs with /study is for legacy (pre Dec 2026)
+                    const match = _href.match(/^(?:\/study)?(\/[^?#]*)/);
                     if (match === null)
                         throw new Error(
                             `${_href} is not a valid resource path`,
@@ -144,7 +144,7 @@ export class ConferenceSuggester extends EditorSuggest<ConferencePromptSuggestio
                 href,
                 language,
                 ({ start: startId, range, content, author }) => {
-                    const url = `${BASE_URL}${href}?lang=${language}&id=${range}#${startId}`;
+                    const url = `${BASE_URL}/study${href}?lang=${language}&id=${range}#${startId}`;
                     const callout = toCalloutString({
                         url,
                         title,

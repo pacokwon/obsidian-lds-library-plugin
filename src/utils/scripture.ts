@@ -1,7 +1,6 @@
 import * as cheerio from "cheerio";
-import { requestUrl } from "obsidian";
 import { ScriptureData } from "@/types";
-import { makeResourceUrl } from "./api";
+import { fetchContent, makeResourceUrl } from "./api";
 import { queryBetweenIds } from "./dom";
 import { ParagraphKind, parseURL, ResourceKind } from "./url";
 
@@ -15,20 +14,14 @@ export async function fetchScripture(_url: string): Promise<ScriptureData> {
     const resourceUrl = makeResourceUrl(url);
 
     // request to API
-    const response = await requestUrl({
-        url: resourceUrl,
-        method: "GET",
-        headers: {},
-    });
+    const { headline, body } = await fetchContent(resourceUrl);
 
-    if (response.status > 400)
-        throw new Error(
-            `Request to scripture: ${resourceUrl} failed with status code ${response.status}`,
-        );
-
-    const $ = cheerio.load(response.json.content.body);
-    const nativeBookTitle = response.json.meta.title;
-    const [book, chapter] = nativeBookTitle.split(" ");
+    const $ = cheerio.load(body);
+    const nativeBookTitle = headline;
+    // headline is "<book> <chapter>", e.g. "1 Nephi 3" or "니파이전서 3"
+    const lastSpace = nativeBookTitle.lastIndexOf(" ");
+    const book = nativeBookTitle.slice(0, lastSpace);
+    const chapter = Number(nativeBookTitle.slice(lastSpace + 1));
 
     const verses = url.paragraphs.flatMap((p) => {
         if (p.kind === ParagraphKind.Single) {
