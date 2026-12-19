@@ -1,10 +1,10 @@
 {
-    "id": "lds-scriptures-reference",
-    "name": "LDS Scriptures Reference",
-    "version": "2.1.0",
-    "minAppVersion": "1.9.0",
-    "description": "Easily insert references to scripture and conference talks from the Church of Jesus Christ of Latter-day Saints.",
-    "author": "pacokwon, ingiestein",
-    "authorUrl": "https://github.com/pacokwon",
-    "isDesktopOnly": false
+	"id": "lds-scriptures-reference",
+	"name": "LDS Scriptures Reference",
+	"version": "2.1.1",
+	"minAppVersion": "1.9.0",
+	"description": "Easily insert references to scripture and conference talks from the Church of Jesus Christ of Latter-day Saints.",
+	"author": "pacokwon, ingiestein",
+	"authorUrl": "https://github.com/pacokwon",
+	"isDesktopOnly": false
 }
