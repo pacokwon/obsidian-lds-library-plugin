@@ -21,8 +21,10 @@ const FULL_VERSE_REG =
  * parser expects. Every replacement is one character for one, so positions
  * in the normalised text match the original.
  */
-export function normalizeReference(text: string): string {
-    return text.replace(/[\u2012\u2013\u2014\u2212]/g, "-").replace(/\u00a0/g, " ");
+function normalizeReference(text: string): string {
+    return text
+        .replace(/[\u2012\u2013\u2014\u2212]/g, "-")
+        .replace(/\u00a0/g, " ");
 }
 
 export class VerseSuggester extends EditorSuggest<VerseSuggestion> {
